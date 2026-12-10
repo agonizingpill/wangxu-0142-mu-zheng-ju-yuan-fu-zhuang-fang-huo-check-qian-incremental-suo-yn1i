@@ -40,3 +40,16 @@ python3 -m app call search-installation-proofs --body '{"terms": "棉麻 外套"
 ```
 
 确认数据的在线传播时，查询 `inspect-wardrobe` 可读取持久化回执。
+
+
+## 替裙留单
+
+`domain/skirt.py` 在既有防火检查票链路上增加戏裙库存与量衣单：`100cm` 与 `1000mm` 统一按毫米比较并命中同一件；无同长时只接受 ±2 cm 内候选，超出报缺。`reserve-skirt` 凭量衣单号原子留裙，`inspect-measure-order` 可回查所留戏裙和票号；并发由条件更新与部分唯一索引保证一件裙最多一张有效单。晚到的 `withdraw-fire-check` 后，原单实时显示原票作废且 `collect-skirt` 拒绝领取。
+
+```sh
+python3 -m app call seed-skirt-scene --role admin --body '{"on":"2026-12-10"}'
+python3 -m app call match-skirt --body '{"length":"1000mm","on":"2026-12-10","stage":"flybridge"}'
+python3 -m unittest tests.test_skirt -v
+```
+
+完整字段、命令别名、并发和 8 ms 性能验收见 [替裙留单](docs/skirt-allocation.md)。

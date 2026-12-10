@@ -3,8 +3,7 @@ import json
 from pathlib import Path
 
 from domain import stages, garments, checks, shelf_rules, index_marks
-from domain import wardrobe_search
-from runtime.errors import BusinessError
+from domain import wardrobe_search, skirt
 
 DATA = Path(__file__).resolve().parents[1] / "fixtures" / "desk.json"
 MODULES = {
@@ -41,4 +40,6 @@ def demo(conn):
     reference = source['stages']["ref"]
     stop = stages.withdraw(conn, {"ref": reference, "expected_revision": 1, "reason": "source change"}, "admin")
     now = index_marks.inspect(conn, {"ref": target}, "viewer")
-    return {"online": online, "result": clean, "dirty": dirty, "source_revision": stop, "current_view": now}
+    skirt_replay = skirt.demo_replay(conn)
+    return {"online": online, "result": clean, "dirty": dirty, "source_revision": stop,
+            "current_view": now, "skirt": skirt_replay}
